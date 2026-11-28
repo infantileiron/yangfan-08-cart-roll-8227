@@ -1,0 +1,19 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Chivo:wght@400;600;700&display=swap");
+:root {
+  color-scheme: light;
+  --font-display: "Archivo Narrow";
+  --font-body: "Chivo";
+  --radius: 0.15rem;
+  --gutter: clamp(1.05rem, 3vw, 3.5rem);
+  --canvas: oklch(96% 0.018 42);
+  --paper: oklch(98% 0.009 42);
+  --side: oklch(92% 0.029 42);
+  --ink: oklch(25% 0.037 42);
+  --muted: oklch(43% 0.043 42);
+  --line: oklch(81% 0.04 42);
+  --accent: oklch(44% 0.128 42);
+  --accent-ink: oklch(37% 0.128 42);
+  --on-accent: oklch(98% 0.011 42);
+  --table-alt: oklch(96% 0.012 42);
+  --error: oklch(42% 0.15 25);
+}

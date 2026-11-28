@@ -1,0 +1,70 @@
+{
+  "title": "蓬庭菜场·搬运手推车滚动工况维修编队",
+  "subtitle": "按负载滚测表现把手推车排入不同检修台。",
+  "team": "蓬庭菜场场务组有 18 人与三张专用检修台，每周在开市前检查共用搬运手推车的推行状态。",
+  "workflow": "场务在清场后的直道给手推车装 35 kg 试载，记录启动力、侧偏、振动和滑距。班长以纸条标记上哪张检修台。",
+  "pain_points": [
+    "推起来沉、方向跑偏和地面发颠的车都塞进一个检修队列，来回挪车。",
+    "多个指标用不同单位，临时按数值大小排序会淹没侧偏和振动。",
+    "检修员接到只有车号的队列，每组又要多测几台才知道先拆看哪里。"
+  ],
+  "upstream": "以同一试载、起始速度和直道测量协议汇总的滚测工单。",
+  "downstream": "综合复测、轮架阻力、导向定位和颠簸振动检修岗位消费分组及组代表，检查后单独记录结论。",
+  "labels": {
+    "datasets": "滚动试验单",
+    "runs": "维修编队",
+    "results": "轮组检修签",
+    "handoff": "检修台交班",
+    "input": "车辆滚测",
+    "action": "计算工况分组"
+  },
+  "algorithm": "Z 标准化诊断特征与 Ward 层次聚类",
+  "method": "输入同工况下的启动力、5 m 横漂、车架振动 RMS 和自由滑行距离。各列减均值并除以总体标准差后，Ward 逐次合并使组内平方和增量最小的两组。用 a 表示样本与本组其他样本的平均距离，b 表示样本到最近其他组的平均距离，轮廓系数等于 (b-a)/max(a,b)。每组代表为与组内所有车标准化欧氏距离之和最小的实车。依据原单位的组中位数对班组关注值排序安排首检台，轮廓系数低于 0.15 或单车组先人工复测。拒绝重复车号、混合工况、非数值、少于 8 辆车、组数超过不同工况向量数量以及输入超过 500 辆。分组与派台用于排队，检修员通过实物检测确认故障。",
+  "seed_name": "pengting_cart_roll_35kg_20261125.csv",
+  "scenario": [
+    "05:30，场务清出 5 m 测线，确认每辆车均使用 35 kg 试载和相同起始速度。",
+    "05:40，领班导入 pengting_cart_roll_35kg_20261125.csv 的 64 辆车。",
+    "05:45，按综合复测、轮架阻力、导向定位、颠簸振动四种常见工况试分 4 组。",
+    "05:50，检查启动力约 130 N 的 PT-C17 是否和 PT-C18 归到同组并派轮架阻力台。",
+    "05:55，把横漂约 70 cm 的 PT-C33 按导向定位工况交给另一张检修台。",
+    "06:00，导出检修签。每个台先拿组代表车复测，后续按相近现象安排拆检。",
+    "06:35，检修员完成代表车手工检查后更新检修计划。"
+  ],
+  "columns": [
+    {"key": "sample_id", "label": "推车编号", "type": "text"},
+    {"key": "bay", "label": "收车点", "type": "text"},
+    {"key": "protocol", "label": "试载规程", "type": "text"},
+    {"key": "pull_n", "label": "启动力（N）", "type": "number", "min": 0, "max": 250},
+    {"key": "drift_cm", "label": "5 m 横漂（cm）", "type": "number", "min": 0, "max": 200},
+    {"key": "vibration_g", "label": "车架振动 RMS（g）", "type": "number", "min": 0, "max": 2},
+    {"key": "coast_m", "label": "自由滑距（m）", "type": "number", "min": 0, "max": 20}
+  ],
+  "parameter": {
+    "key": "groups",
+    "label": "切分组数",
+    "default": 4,
+    "min": 2,
+    "max": 7,
+    "step": 1,
+    "description": "改变同一批滚测车的编队粒度。组较细时，以代表车复测评估能否共用一张检修台。"
+  },
+  "result_columns": [
+    {"key": "sample_id", "label": "推车编号"},
+    {"key": "bay", "label": "收车点"},
+    {"key": "group", "label": "检修组"},
+    {"key": "silhouette", "label": "分离度"},
+    {"key": "representative", "label": "组代表车"},
+    {"key": "summary", "label": "组统计"},
+    {"key": "station", "label": "首检台"},
+    {"key": "action", "label": "先做什么"}
+  ],
+  "chart": {"key": "silhouette", "label": "代表车优先展示的分组轮廓系数"},
+  "theme": {
+    "display": "Archivo Narrow",
+    "body": "Chivo",
+    "hue": 42,
+    "chroma": 0.128,
+    "dark": false,
+    "layout": "docket"
+  }
+}
